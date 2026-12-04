@@ -788,11 +788,18 @@ function formatExportDate(meeting) {
 function buildExportText(meeting) {
   const roleValue = label => meeting.roles.find(r => r.label === label)?.member || "";
   const speakerValue = label => meeting.speakers.find(s => s.label === label)?.member || "";
+  // Questions typed with their own numbering ("1. ...") are kept as-is.
+  const tqLines = meeting.tq.length
+    ? meeting.tq.map(q => (/^\d+[.)]/.test(q) ? q : `- ${q}`))
+    : ["TBD"];
 
   return [
     DASHBOARD_URL,
     "",
     `Date: ${formatExportDate(meeting)} at 10:00`,
+    `Theme: ${meeting.theme || "TBD"}`,
+    "TQ:",
+    ...tqLines,
     "",
     `🍋 Toastmaster : ${roleValue("Toastmasters")}`,
     `🍋 Table Topics Master : ${roleValue("Table Topics Master")}`,
